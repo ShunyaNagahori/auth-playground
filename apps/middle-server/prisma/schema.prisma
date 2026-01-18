@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model ApiClient {
+  id        String   @id @default(cuid())
+  name      String
+  apiKey    String   @unique
+  createdAt DateTime @default(now())
+
+  tokens        AccessToken[]
+  refreshTokens RefreshToken[]
+}
+
+model AccessToken {
+  id          String   @id @default(cuid())
+  token       String   @unique
+  apiClientId String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  apiClient   ApiClient @relation(fields: [apiClientId], references: [id])
+}
+
+model RefreshToken {
+  id          String   @id @default(cuid())
+  token       String   @unique
+  apiClientId String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  apiClient   ApiClient @relation(fields: [apiClientId], references: [id])
+}
